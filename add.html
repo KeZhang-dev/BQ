@@ -32,7 +32,6 @@
     <div class="page-head">
       <div>
         <h1>Cards</h1>
-        <p>Write and organise the answers you want to practise.</p>
       </div>
     </div>
 
@@ -53,8 +52,7 @@
         </div>
         <div id="categoryField">
           <label for="category">Category <span class="optional">Optional</span></label>
-          <input id="category" list="categoryList" placeholder="e.g. Teamwork, Leadership">
-          <datalist id="categoryList"></datalist>
+          <select id="category"></select>
         </div>
       </div>
 
@@ -149,9 +147,13 @@
       document.getElementById("normalCount").textContent = normal.length;
       document.getElementById("phoneCount").textContent = allCards.length - normal.length;
 
-      document.getElementById("categoryList").innerHTML = getCategories(normal).map(function (cat) {
-        return '<option value="' + escapeHtml(cat) + '">';
+      // Standard categories, plus any older custom category still used by a card so it isn't lost when editing
+      var options = CATEGORIES.concat(getCategories(normal).filter(function (cat) { return CATEGORIES.indexOf(cat) === -1; }));
+      var selected = cInput.value;
+      cInput.innerHTML = '<option value="">No category</option>' + options.map(function (cat) {
+        return '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>';
       }).join("");
+      cInput.value = selected;
 
       document.getElementById("count").textContent = "Total: " + cards.length;
 
@@ -211,7 +213,7 @@
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       var card = { question: qInput.value.trim(), answer: aInput.value };
-      if (view === "normal") card.category = cInput.value.trim();
+      if (view === "normal") card.category = cInput.value;
       saveBtn.disabled = true;
       var result = editingId === null ? await addCards([card], view) : await updateCard(editingId, card);
       saveBtn.disabled = false;

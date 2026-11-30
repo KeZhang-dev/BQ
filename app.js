@@ -46,12 +46,17 @@ function isPhone(card) {
   return card.type === "phone";
 }
 
+// Category options for normal questions, in display order
+var CATEGORIES = ["Ownership", "Leadership", "Problem Solving", "Teamwork", "Conflict", "Adaptability", "Failure", "Prioritisation"];
+
+// Categories used by these cards: the standard ones first (in CATEGORIES order), then any older custom ones
 function getCategories(cards) {
   var categories = [];
   cards.forEach(function (c) {
     if (c.category && categories.indexOf(c.category) === -1) categories.push(c.category);
   });
-  return categories;
+  var rank = function (cat) { var i = CATEGORIES.indexOf(cat); return i === -1 ? CATEGORIES.length : i; };
+  return categories.sort(function (a, b) { return rank(a) - rank(b); });
 }
 
 // An answer counts as "written" once it has text beyond the empty STAR labels and tips
