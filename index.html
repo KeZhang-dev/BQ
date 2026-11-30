@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BQ Cards</title>
+  <title>Practice · BQ Cards</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -12,22 +12,23 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="container">
       <a href="index.html" class="brand"><img class="brand-logo" src="favicon.svg" alt=""><span class="brand-text">BQ Cards</span></a>
       <div class="header-right">
-      <nav>
-        <a href="index.html" class="active">Questions</a>
-        <a href="add.html">Manage</a>
-        <a href="phone.html">Phone</a>
+      <nav aria-label="Main">
+        <a href="index.html" class="active" aria-current="page">Practice</a>
+        <a href="add.html">Cards</a>
+        <a href="about.html">About</a>
       </nav>
-      <button class="icon-btn theme-btn" id="themeBtn" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
-      <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <button class="icon-btn theme-btn" id="themeBtn" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      <button class="icon-btn signout-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
       </div>
     </div>
   </header>
 
-  <div class="container">
+  <main class="container">
     <!-- List view -->
     <div id="listView">
       <div class="page-head">
@@ -40,7 +41,7 @@
         </div>
       </div>
       <div class="tabs" id="tabs" role="tablist">
-        <button class="tab active" data-view="normal" role="tab">Normal <span id="normalCount"></span></button>
+        <button class="tab active" data-view="normal" role="tab">Normal Question <span id="normalCount"></span></button>
         <button class="tab" data-view="phone" role="tab">Phone Screen <span id="phoneCount"></span></button>
       </div>
       <div class="chips" id="chips"></div>
@@ -74,7 +75,7 @@
         <button id="nextBtn">Next &rarr;</button>
       </div>
     </div>
-  </div>
+  </main>
 
   <!-- Question detail modal -->
   <div class="modal-backdrop hidden" id="modal">
@@ -153,8 +154,8 @@
       var list = filteredCards();
       if (list.length === 0) {
         grid.innerHTML = view === "phone"
-          ? '<div class="empty">No phone screen questions yet. Add one on the <a href="phone.html">Phone</a> page.</div>'
-          : '<div class="empty">No questions yet. Add one on the <a href="add.html">Manage</a> page.</div>';
+          ? '<div class="empty">No phone screen questions yet. Add one on the <a href="add.html?tab=phone">Cards</a> page.</div>'
+          : '<div class="empty">No questions yet. Add one on the <a href="add.html">Cards</a> page.</div>';
         return;
       }
       grid.innerHTML = list.map(function (c, i) {
@@ -200,7 +201,7 @@
     document.getElementById("modalClose").addEventListener("click", closeModal);
     modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
     document.getElementById("modalEdit").addEventListener("click", function () {
-      location.href = (isPhone(openCard) ? "phone.html" : "add.html") + "?edit=" + openCard.id;
+      location.href = "add.html?edit=" + openCard.id;
     });
 
     // Practice mode

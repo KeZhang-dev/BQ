@@ -7,9 +7,9 @@ Flashcards for practising behavioural interview questions for IT jobs in New Zea
 Open `index.html` in a browser.
 
 - `login.html`: sign in (account is created in the Supabase dashboard; sign-ups are disabled)
-- `index.html`: questions as cards in two tabs, Normal (default) and Phone Screen; category chips filter Normal questions. Click a card to view the answer. "Start Practice" opens flip-card mode (click or <kbd>Space</kbd> to flip, arrow keys to move).
-- `add.html`: add, edit and delete normal (STAR) questions; export them as JSON.
-- `phone.html`: add, edit and delete phone screen questions (question + answer only); export them as JSON.
+- `index.html` (Practice): questions as cards in two tabs, Normal Question (default) and Phone Screen; category chips filter Normal questions. Click a card to view the answer. "Start Practice" opens flip-card mode (click or <kbd>Space</kbd> to flip, arrow keys to move).
+- `add.html` (Cards): add, edit and delete questions in two tabs, Normal Question (with category and STAR template) and Phone Screen (question + answer only); export the open tab as JSON.
+- `about.html` (About): what the app is for and who it is for.
 
 ## Files
 

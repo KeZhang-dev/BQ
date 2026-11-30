@@ -1,5 +1,5 @@
 // Shared code: questions are stored in the Supabase table "bq_cards" (columns: id, question, category, answer, type, created_at)
-// type is "normal" (STAR questions on the Manage page) or "phone" (phone screen questions on the Phone page)
+// type is "normal" (STAR questions) or "phone" (phone screen questions); both are managed on the Cards page
 
 var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 

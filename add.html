@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage · BQ Cards</title>
+  <title>Cards · BQ Cards</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -12,43 +12,54 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="container">
       <a href="index.html" class="brand"><img class="brand-logo" src="favicon.svg" alt=""><span class="brand-text">BQ Cards</span></a>
       <div class="header-right">
-      <nav>
-        <a href="index.html">Questions</a>
-        <a href="add.html" class="active">Manage</a>
-        <a href="phone.html">Phone</a>
+      <nav aria-label="Main">
+        <a href="index.html">Practice</a>
+        <a href="add.html" class="active" aria-current="page">Cards</a>
+        <a href="about.html">About</a>
       </nav>
-      <button class="icon-btn theme-btn" id="themeBtn" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
-      <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <button class="icon-btn theme-btn" id="themeBtn" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      <button class="icon-btn signout-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
       </div>
     </div>
   </header>
 
-  <div class="container">
+  <main class="container">
     <div class="page-head">
       <div>
-        <h1 id="formTitle">Normal Question</h1>
+        <h1>Cards</h1>
+        <p>Write and organise the answers you want to practise.</p>
       </div>
     </div>
 
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-view="normal" role="tab">Normal Question <span id="normalCount"></span></button>
+      <button class="tab" data-view="phone" role="tab">Phone Screen <span id="phoneCount"></span></button>
+    </div>
+
     <form id="form" class="panel">
-      <div class="form-row">
+      <div class="panel-head">
+        <h2 id="formTitle">Normal Question</h2>
+      </div>
+
+      <div class="form-row" id="questionRow">
         <div>
           <label for="question">Question</label>
           <input id="question" required placeholder="e.g. Tell me about a time you led a project.">
         </div>
-        <div>
-          <label for="category">Category <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <div id="categoryField">
+          <label for="category">Category <span class="optional">Optional</span></label>
           <input id="category" list="categoryList" placeholder="e.g. Teamwork, Leadership">
           <datalist id="categoryList"></datalist>
         </div>
       </div>
 
       <label for="answer">Answer</label>
-      <textarea id="answer" placeholder="Situation: ...&#10;&#10;Task: ...&#10;&#10;Action: ...&#10;&#10;Result: ..."></textarea>
+      <textarea id="answer"></textarea>
 
       <div class="form-actions">
         <button type="button" class="secondary" id="starBtn">+ Insert STAR template</button>
@@ -59,23 +70,22 @@
       </div>
     </form>
 
-    <div class="page-head" style="margin-top:56px">
+    <div class="section-head">
       <div>
-        <h1 style="font-size:22px">Your Questions</h1>
+        <h2>Your Questions</h2>
         <p id="count"></p>
       </div>
-      <div class="toolbar">
-        <button type="button" class="secondary" id="exportBtn">Export as JSON</button>
-      </div>
+      <button type="button" class="secondary" id="exportBtn">Export as JSON</button>
     </div>
     <div class="grid" id="manageList"></div>
-  </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
-    var cards = [];
+    var allCards = [];
+    var view = "normal"; // "normal" or "phone": which tab is open
     var editingId = null; // null means adding a new question, otherwise the id being edited
 
     var form = document.getElementById("form");
@@ -84,13 +94,62 @@
     var aInput = document.getElementById("answer");
     var saveBtn = document.getElementById("saveBtn");
 
+    var TEXT = {
+      normal: {
+        title: "Normal Question",
+        question: "e.g. Tell me about a time you led a project.",
+        answer: "Situation: ...\n\nTask: ...\n\nAction: ...\n\nResult: ...",
+        empty: "No questions yet — add your first one above."
+      },
+      phone: {
+        title: "Phone Screen",
+        question: "e.g. Why are you interested in this role?",
+        answer: "Your answer...",
+        empty: "No phone screen questions yet — add your first one above."
+      }
+    };
+
+    function viewCards() {
+      return allCards.filter(function (c) { return view === "phone" ? isPhone(c) : !isPhone(c); });
+    }
+
     async function reload() {
-      cards = (await loadCards()).filter(function (c) { return !isPhone(c); });
+      allCards = await loadCards();
       render();
     }
 
+    // Switch between the Normal Question and Phone Screen tabs
+    function setView(next) {
+      if (next !== view) resetForm();
+      view = next;
+      var phone = view === "phone";
+      document.querySelectorAll("#tabs .tab").forEach(function (tab) {
+        var on = tab.getAttribute("data-view") === view;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-selected", on);
+      });
+      // Phone screen questions have no category and no STAR template
+      document.getElementById("categoryField").classList.toggle("hidden", phone);
+      document.getElementById("questionRow").classList.toggle("single", phone);
+      document.getElementById("starBtn").classList.toggle("hidden", phone);
+      qInput.placeholder = TEXT[view].question;
+      aInput.placeholder = TEXT[view].answer;
+      updateTitle();
+      history.replaceState(null, "", phone ? "?tab=phone" : location.pathname);
+      render();
+    }
+
+    function updateTitle() {
+      document.getElementById("formTitle").textContent = (editingId === null ? "" : "Edit ") + TEXT[view].title;
+    }
+
     function render() {
-      document.getElementById("categoryList").innerHTML = getCategories(cards).map(function (cat) {
+      var cards = viewCards();
+      var normal = allCards.filter(function (c) { return !isPhone(c); });
+      document.getElementById("normalCount").textContent = normal.length;
+      document.getElementById("phoneCount").textContent = allCards.length - normal.length;
+
+      document.getElementById("categoryList").innerHTML = getCategories(normal).map(function (cat) {
         return '<option value="' + escapeHtml(cat) + '">';
       }).join("");
 
@@ -98,20 +157,21 @@
 
       var list = document.getElementById("manageList");
       if (cards.length === 0) {
-        list.innerHTML = '<div class="empty">No questions yet — add your first one above.</div>';
+        list.innerHTML = '<div class="empty">' + TEXT[view].empty + '</div>';
         return;
       }
       list.innerHTML = cards.map(function (c, i) {
         var answered = hasAnswer(c);
-        return '<div class="q-card" style="cursor:default">' +
+        var tagText = view === "phone" ? "Phone Screen" : c.category;
+        return '<div class="q-card static">' +
           '<div class="card-top">' +
-            (c.category ? '<span class="tag">' + escapeHtml(c.category) + '</span>' : '<span></span>') +
+            (tagText ? '<span class="tag">' + escapeHtml(tagText) + '</span>' : '<span></span>') +
             '<span class="num">#' + (i + 1) + '</span>' +
           '</div>' +
           '<div class="q-text">' + escapeHtml(c.question) + '</div>' +
           '<div class="foot">' +
             '<span class="status-dot' + (answered ? '' : ' todo') + '">' + (answered ? 'Answered' : 'To prepare') + '</span>' +
-            '<span>' +
+            '<span class="card-actions">' +
               '<button class="ghost" data-edit="' + c.id + '">Edit</button>' +
               '<button class="ghost danger" data-delete="' + c.id + '">Delete</button>' +
             '</span>' +
@@ -121,13 +181,14 @@
     }
 
     function startEdit(id) {
-      var c = cards.find(function (x) { return x.id === id; });
+      var c = allCards.find(function (x) { return x.id === id; });
       if (!c) return;
+      setView(isPhone(c) ? "phone" : "normal");
       editingId = id;
       qInput.value = c.question;
       cInput.value = c.category || "";
       aInput.value = c.answer || "";
-      document.getElementById("formTitle").textContent = "Edit Normal Question";
+      updateTitle();
       saveBtn.textContent = "Update question";
       document.getElementById("cancelBtn").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -137,20 +198,22 @@
     function resetForm() {
       editingId = null;
       form.reset();
-      document.getElementById("formTitle").textContent = "Normal Question";
+      updateTitle();
       saveBtn.textContent = "Save question";
       document.getElementById("cancelBtn").classList.add("hidden");
     }
 
+    document.getElementById("tabs").addEventListener("click", function (e) {
+      var tab = e.target.closest(".tab");
+      if (tab) setView(tab.getAttribute("data-view"));
+    });
+
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      var card = {
-        question: qInput.value.trim(),
-        category: cInput.value.trim(),
-        answer: aInput.value
-      };
+      var card = { question: qInput.value.trim(), answer: aInput.value };
+      if (view === "normal") card.category = cInput.value.trim();
       saveBtn.disabled = true;
-      var result = editingId === null ? await addCards([card], "normal") : await updateCard(editingId, card);
+      var result = editingId === null ? await addCards([card], view) : await updateCard(editingId, card);
       saveBtn.disabled = false;
       if (result.error) return showToast("Save failed: " + result.error.message);
       showToast(editingId === null ? "Question added" : "Question updated");
@@ -179,26 +242,29 @@
       aInput.focus();
     });
 
-    // Export: download the normal questions as a JSON file
+    // Export: download the questions in the open tab as a JSON file
     document.getElementById("exportBtn").addEventListener("click", function () {
-      var data = cards.map(function (c) {
-        return { question: c.question, category: c.category, answer: c.answer };
+      var data = viewCards().map(function (c) {
+        return view === "phone"
+          ? { question: c.question, answer: c.answer }
+          : { question: c.question, category: c.category, answer: c.answer };
       });
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "bq-backup.json";
+      a.download = view === "phone" ? "bq-phone-backup.json" : "bq-backup.json";
       a.click();
     });
 
     document.getElementById("signOutBtn").addEventListener("click", signOut);
 
     async function init() {
+      // Opened from the Practice page with ?edit=ID (read before setView rewrites the URL)
+      var match = location.search.match(/edit=(\d+)/);
+      setView(/tab=phone/.test(location.search) ? "phone" : "normal");
       if (!(await requireLogin())) return;
       document.getElementById("manageList").innerHTML = '<div class="empty">Loading questions...</div>';
       await reload();
-      // Opened from the Questions page with ?edit=ID
-      var match = location.search.match(/edit=(\d+)/);
       if (match) startEdit(Number(match[1]));
     }
     init();
