@@ -1,4 +1,5 @@
-// Shared code: questions are stored in the Supabase table "bq_cards" (columns: id, question, category, answer, created_at)
+// Shared code: questions are stored in the Supabase table "bq_cards" (columns: id, question, category, answer, type, created_at)
+// type is "normal" (STAR questions on the Manage page) or "phone" (phone screen questions on the Phone page)
 
 var db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -26,9 +27,9 @@ async function loadCards() {
   return result.data;
 }
 
-async function addCards(cards) {
+async function addCards(cards, type) {
   var rows = cards.map(function (c) {
-    return { question: c.question, category: c.category || "", answer: c.answer || "" };
+    return { question: c.question, category: c.category || "", answer: c.answer || "", type: type || "normal" };
   });
   return db.from("bq_cards").insert(rows);
 }
@@ -39,6 +40,10 @@ async function updateCard(id, card) {
 
 async function deleteCard(id) {
   return db.from("bq_cards").delete().eq("id", id);
+}
+
+function isPhone(card) {
+  return card.type === "phone";
 }
 
 function getCategories(cards) {

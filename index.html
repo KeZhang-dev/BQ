@@ -16,6 +16,7 @@
       <nav>
         <a href="index.html" class="active">Questions</a>
         <a href="add.html">Manage</a>
+        <a href="phone.html">Phone</a>
       </nav>
       <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
       </div>
@@ -36,7 +37,16 @@
         </div>
       </div>
       <div class="chips" id="chips"></div>
-      <div class="grid" id="grid"></div>
+      <div id="grid">
+        <section id="phoneSection">
+          <h2 class="section-title">Phone Screen <span id="phoneCount"></span></h2>
+          <div class="grid" id="phoneGrid"></div>
+        </section>
+        <section id="normalSection">
+          <h2 class="section-title">Normal <span id="normalCount"></span></h2>
+          <div class="grid" id="normalGrid"></div>
+        </section>
+      </div>
     </div>
 
     <!-- Practice view -->
@@ -96,16 +106,45 @@
     var flip = document.getElementById("flip");
     var modal = document.getElementById("modal");
 
+    var PHONE = "__phone__"; // chip value for the Phone Screen filter
+
+    function phoneCards() { return cards.filter(isPhone); }
+    function normalCards() { return cards.filter(function (c) { return !isPhone(c); }); }
+
+    function showPhone() { return activeCategory === "" || activeCategory === PHONE; }
+    function showNormal() { return activeCategory !== PHONE; }
+
+    function filteredNormal() {
+      return normalCards().filter(function (c) { return !activeCategory || c.category === activeCategory; });
+    }
+
+    // Cards currently on screen, Phone Screen first (used by practice mode)
     function filteredCards() {
-      return cards.filter(function (c) { return !activeCategory || c.category === activeCategory; });
+      return (showPhone() ? phoneCards() : []).concat(showNormal() ? filteredNormal() : []);
     }
 
     function renderChips() {
       var html = '<button class="chip' + (activeCategory === "" ? " active" : "") + '" data-cat="">All (' + cards.length + ')</button>';
-      getCategories(cards).forEach(function (cat) {
+      html += '<button class="chip' + (activeCategory === PHONE ? " active" : "") + '" data-cat="' + PHONE + '">Phone Screen (' + phoneCards().length + ')</button>';
+      getCategories(normalCards()).forEach(function (cat) {
         html += '<button class="chip' + (activeCategory === cat ? " active" : "") + '" data-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
       });
       chips.innerHTML = html;
+    }
+
+    function cardHtml(c, i, tagText) {
+      var answered = hasAnswer(c);
+      return '<div class="q-card" data-id="' + c.id + '">' +
+        '<div class="card-top">' +
+          (tagText ? '<span class="tag">' + escapeHtml(tagText) + '</span>' : '<span></span>') +
+          '<span class="num">#' + (i + 1) + '</span>' +
+        '</div>' +
+        '<div class="q-text">' + escapeHtml(c.question) + '</div>' +
+        '<div class="foot">' +
+          '<span class="status-dot' + (answered ? '' : ' todo') + '">' + (answered ? 'Answered' : 'To prepare') + '</span>' +
+          '<span>View &rarr;</span>' +
+        '</div>' +
+      '</div>';
     }
 
     function renderGrid() {
@@ -113,25 +152,20 @@
       document.getElementById("stats").textContent =
         cards.length + " questions · " + done + " answered · " + (cards.length - done) + " to prepare";
 
-      var list = filteredCards();
-      if (list.length === 0) {
-        grid.innerHTML = '<div class="empty">No questions yet. Add one on the <a href="add.html">Manage</a> page.</div>';
-        return;
-      }
-      grid.innerHTML = list.map(function (c, i) {
-        var answered = hasAnswer(c);
-        return '<div class="q-card" data-id="' + c.id + '">' +
-          '<div class="card-top">' +
-            (c.category ? '<span class="tag">' + escapeHtml(c.category) + '</span>' : '<span></span>') +
-            '<span class="num">#' + (i + 1) + '</span>' +
-          '</div>' +
-          '<div class="q-text">' + escapeHtml(c.question) + '</div>' +
-          '<div class="foot">' +
-            '<span class="status-dot' + (answered ? '' : ' todo') + '">' + (answered ? 'Answered' : 'To prepare') + '</span>' +
-            '<span>View &rarr;</span>' +
-          '</div>' +
-        '</div>';
-      }).join("");
+      var phone = phoneCards();
+      var normal = filteredNormal();
+      document.getElementById("phoneSection").classList.toggle("hidden", !showPhone());
+      document.getElementById("normalSection").classList.toggle("hidden", !showNormal());
+      document.getElementById("phoneCount").textContent = phone.length;
+      document.getElementById("normalCount").textContent = normal.length;
+
+      document.getElementById("phoneGrid").innerHTML = phone.length === 0
+        ? '<div class="empty">No phone screen questions yet. Add one on the <a href="phone.html">Phone</a> page.</div>'
+        : phone.map(function (c, i) { return cardHtml(c, i, "Phone Screen"); }).join("");
+
+      document.getElementById("normalGrid").innerHTML = normal.length === 0
+        ? '<div class="empty">No questions yet. Add one on the <a href="add.html">Manage</a> page.</div>'
+        : normal.map(function (c, i) { return cardHtml(c, i, c.category); }).join("");
     }
 
     chips.addEventListener("click", function (e) {
@@ -149,8 +183,9 @@
       var id = Number(card.getAttribute("data-id"));
       var c = openCard = cards.find(function (x) { return x.id === id; });
       var tag = document.getElementById("modalTag");
-      tag.textContent = c.category;
-      tag.classList.toggle("hidden", !c.category);
+      var tagText = isPhone(c) ? "Phone Screen" : c.category;
+      tag.textContent = tagText;
+      tag.classList.toggle("hidden", !tagText);
       document.getElementById("modalQuestion").textContent = c.question;
       document.getElementById("modalAnswer").textContent = c.answer || "(No answer yet)";
       modal.classList.remove("hidden");
@@ -160,7 +195,7 @@
     document.getElementById("modalClose").addEventListener("click", closeModal);
     modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
     document.getElementById("modalEdit").addEventListener("click", function () {
-      location.href = "add.html?edit=" + openCard.id;
+      location.href = (isPhone(openCard) ? "phone.html" : "add.html") + "?edit=" + openCard.id;
     });
 
     // Practice mode
@@ -186,7 +221,7 @@
       setTimeout(function () {
         document.getElementById("backText").textContent = c.answer || "(No answer yet)";
       }, 250);
-      document.getElementById("frontLabel").textContent = c.category || "Question";
+      document.getElementById("frontLabel").textContent = isPhone(c) ? "Phone Screen" : (c.category || "Question");
       document.getElementById("frontText").textContent = c.question;
       document.getElementById("progressText").textContent = "Card " + (current + 1) + " of " + practiceCards.length;
       document.getElementById("progressFill").style.width = ((current + 1) / practiceCards.length * 100) + "%";
@@ -226,7 +261,8 @@
 
     async function init() {
       if (!(await requireLogin())) return;
-      grid.innerHTML = '<div class="empty">Loading questions...</div>';
+      document.getElementById("normalGrid").innerHTML = '<div class="empty">Loading questions...</div>';
+      document.getElementById("phoneGrid").innerHTML = "";
       cards = await loadCards();
       renderChips();
       renderGrid();

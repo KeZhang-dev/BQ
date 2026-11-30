@@ -16,6 +16,7 @@
       <nav>
         <a href="index.html">Questions</a>
         <a href="add.html" class="active">Manage</a>
+        <a href="phone.html">Phone</a>
       </nav>
       <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
       </div>
@@ -85,7 +86,7 @@
     var saveBtn = document.getElementById("saveBtn");
 
     async function reload() {
-      cards = await loadCards();
+      cards = (await loadCards()).filter(function (c) { return !isPhone(c); });
       render();
     }
 
@@ -150,7 +151,7 @@
         answer: aInput.value
       };
       saveBtn.disabled = true;
-      var result = editingId === null ? await addCards([card]) : await updateCard(editingId, card);
+      var result = editingId === null ? await addCards([card], "normal") : await updateCard(editingId, card);
       saveBtn.disabled = false;
       if (result.error) return showToast("Save failed: " + result.error.message);
       showToast(editingId === null ? "Question added" : "Question updated");
@@ -182,7 +183,7 @@
     // Import a list of questions into the database (added on top of the existing ones)
     async function importCards(list) {
       if (!confirm("Add " + list.length + " questions to your database?")) return false;
-      var result = await addCards(list);
+      var result = await addCards(list, "normal");
       if (result.error) { showToast("Import failed: " + result.error.message); return false; }
       showToast("Imported " + list.length + " questions");
       reload();
