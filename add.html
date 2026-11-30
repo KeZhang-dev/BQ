@@ -26,8 +26,7 @@
   <div class="container">
     <div class="page-head">
       <div>
-        <h1 id="formTitle">Add a Question</h1>
-        <p>Write your answer using the STAR method: Situation, Task, Action, Result.</p>
+        <h1 id="formTitle">Normal Question</h1>
       </div>
     </div>
 
@@ -62,10 +61,7 @@
         <p id="count"></p>
       </div>
       <div class="toolbar">
-        <button type="button" class="secondary hidden" id="localImportBtn">Import from this browser</button>
-        <button type="button" class="secondary" id="importBtn">Import backup</button>
-        <button type="button" class="secondary" id="exportBtn">Export backup (JSON)</button>
-        <input type="file" id="importFile" accept=".json" class="hidden">
+        <button type="button" class="secondary" id="exportBtn">Export as JSON</button>
       </div>
     </div>
     <div class="grid" id="manageList"></div>
@@ -77,7 +73,6 @@
   <script>
     var cards = [];
     var editingId = null; // null means adding a new question, otherwise the id being edited
-    var OLD_STORAGE_KEY = "bq_cards"; // where the previous version kept questions in this browser
 
     var form = document.getElementById("form");
     var qInput = document.getElementById("question");
@@ -95,7 +90,7 @@
         return '<option value="' + escapeHtml(cat) + '">';
       }).join("");
 
-      document.getElementById("count").textContent = cards.length + " questions saved in your database";
+      document.getElementById("count").textContent = "Total: " + cards.length;
 
       var list = document.getElementById("manageList");
       if (cards.length === 0) {
@@ -128,7 +123,7 @@
       qInput.value = c.question;
       cInput.value = c.category || "";
       aInput.value = c.answer || "";
-      document.getElementById("formTitle").textContent = "Edit Question";
+      document.getElementById("formTitle").textContent = "Edit Normal Question";
       saveBtn.textContent = "Update question";
       document.getElementById("cancelBtn").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -138,7 +133,7 @@
     function resetForm() {
       editingId = null;
       form.reset();
-      document.getElementById("formTitle").textContent = "Add a Question";
+      document.getElementById("formTitle").textContent = "Normal Question";
       saveBtn.textContent = "Save question";
       document.getElementById("cancelBtn").classList.add("hidden");
     }
@@ -180,36 +175,7 @@
       aInput.focus();
     });
 
-    // Import a list of questions into the database (added on top of the existing ones)
-    async function importCards(list) {
-      if (!confirm("Add " + list.length + " questions to your database?")) return false;
-      var result = await addCards(list, "normal");
-      if (result.error) { showToast("Import failed: " + result.error.message); return false; }
-      showToast("Imported " + list.length + " questions");
-      reload();
-      return true;
-    }
-
-    // One-off move of questions saved by the previous (browser-only) version
-    function readOldBrowserCards() {
-      try {
-        var data = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY));
-        return Array.isArray(data) && data.length ? data : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    var localImportBtn = document.getElementById("localImportBtn");
-    if (readOldBrowserCards()) localImportBtn.classList.remove("hidden");
-    localImportBtn.addEventListener("click", async function () {
-      if (await importCards(readOldBrowserCards())) {
-        localStorage.removeItem(OLD_STORAGE_KEY);
-        localImportBtn.classList.add("hidden");
-      }
-    });
-
-    // Export: download a JSON backup of everything in the database
+    // Export: download the normal questions as a JSON file
     document.getElementById("exportBtn").addEventListener("click", function () {
       var data = cards.map(function (c) {
         return { question: c.question, category: c.category, answer: c.answer };
@@ -219,27 +185,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = "bq-backup.json";
       a.click();
-    });
-
-    document.getElementById("importBtn").addEventListener("click", function () {
-      document.getElementById("importFile").click();
-    });
-
-    document.getElementById("importFile").addEventListener("change", function (e) {
-      var file = e.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var data = JSON.parse(reader.result);
-          if (!Array.isArray(data)) throw new Error();
-          importCards(data);
-        } catch (err) {
-          alert("This file is not a valid backup.");
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
     });
 
     document.getElementById("signOutBtn").addEventListener("click", signOut);
