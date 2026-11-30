@@ -6,18 +6,22 @@
   <title>BQ Cards</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#4f46e5">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div class="container">
-      <a href="index.html" class="brand">BQ Cards</a>
+      <a href="index.html" class="brand"><img class="brand-logo" src="favicon.svg" alt=""><span class="brand-text">BQ Cards</span></a>
       <div class="header-right">
       <nav>
         <a href="index.html" class="active">Questions</a>
         <a href="add.html">Manage</a>
         <a href="phone.html">Phone</a>
       </nav>
+      <button class="icon-btn theme-btn" id="themeBtn" title="Switch to dark mode" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
       </div>
     </div>
@@ -28,25 +32,19 @@
     <div id="listView">
       <div class="page-head">
         <div>
-          <h1>Behavioural Questions</h1>
-          <p id="stats"></p>
+          <h1>All Behavioural Questions</h1>
         </div>
         <div class="toolbar">
           <button class="secondary" id="shuffleBtn">Shuffle &amp; Practise</button>
           <button id="practiceBtn">Start Practice</button>
         </div>
       </div>
-      <div class="chips" id="chips"></div>
-      <div id="grid">
-        <section id="phoneSection">
-          <h2 class="section-title">Phone Screen <span id="phoneCount"></span></h2>
-          <div class="grid" id="phoneGrid"></div>
-        </section>
-        <section id="normalSection">
-          <h2 class="section-title">Normal <span id="normalCount"></span></h2>
-          <div class="grid" id="normalGrid"></div>
-        </section>
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab active" data-view="normal" role="tab">Normal <span id="normalCount"></span></button>
+        <button class="tab" data-view="phone" role="tab">Phone Screen <span id="phoneCount"></span></button>
       </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
     </div>
 
     <!-- Practice view -->
@@ -106,30 +104,34 @@
     var flip = document.getElementById("flip");
     var modal = document.getElementById("modal");
 
-    var PHONE = "__phone__"; // chip value for the Phone Screen filter
+    var view = "normal"; // "normal" or "phone"
 
     function phoneCards() { return cards.filter(isPhone); }
     function normalCards() { return cards.filter(function (c) { return !isPhone(c); }); }
 
-    function showPhone() { return activeCategory === "" || activeCategory === PHONE; }
-    function showNormal() { return activeCategory !== PHONE; }
-
-    function filteredNormal() {
+    // Cards currently on screen (also used by practice mode)
+    function filteredCards() {
+      if (view === "phone") return phoneCards();
       return normalCards().filter(function (c) { return !activeCategory || c.category === activeCategory; });
     }
 
-    // Cards currently on screen, Phone Screen first (used by practice mode)
-    function filteredCards() {
-      return (showPhone() ? phoneCards() : []).concat(showNormal() ? filteredNormal() : []);
+    function renderTabs() {
+      document.getElementById("normalCount").textContent = normalCards().length;
+      document.getElementById("phoneCount").textContent = phoneCards().length;
+      document.querySelectorAll("#tabs .tab").forEach(function (tab) {
+        var on = tab.getAttribute("data-view") === view;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-selected", on);
+      });
     }
 
+    // Category chips only apply to Normal questions; click an active chip again to clear it
     function renderChips() {
-      var html = '<button class="chip' + (activeCategory === "" ? " active" : "") + '" data-cat="">All (' + cards.length + ')</button>';
-      html += '<button class="chip' + (activeCategory === PHONE ? " active" : "") + '" data-cat="' + PHONE + '">Phone Screen (' + phoneCards().length + ')</button>';
-      getCategories(normalCards()).forEach(function (cat) {
-        html += '<button class="chip' + (activeCategory === cat ? " active" : "") + '" data-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
-      });
-      chips.innerHTML = html;
+      var cats = view === "normal" ? getCategories(normalCards()) : [];
+      chips.classList.toggle("hidden", cats.length === 0);
+      chips.innerHTML = cats.map(function (cat) {
+        return '<button class="chip' + (activeCategory === cat ? " active" : "") + '" data-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
+      }).join("");
     }
 
     function cardHtml(c, i, tagText) {
@@ -148,30 +150,33 @@
     }
 
     function renderGrid() {
-      var done = cards.filter(hasAnswer).length;
-      document.getElementById("stats").textContent =
-        cards.length + " questions · " + done + " answered · " + (cards.length - done) + " to prepare";
-
-      var phone = phoneCards();
-      var normal = filteredNormal();
-      document.getElementById("phoneSection").classList.toggle("hidden", !showPhone());
-      document.getElementById("normalSection").classList.toggle("hidden", !showNormal());
-      document.getElementById("phoneCount").textContent = phone.length;
-      document.getElementById("normalCount").textContent = normal.length;
-
-      document.getElementById("phoneGrid").innerHTML = phone.length === 0
-        ? '<div class="empty">No phone screen questions yet. Add one on the <a href="phone.html">Phone</a> page.</div>'
-        : phone.map(function (c, i) { return cardHtml(c, i, "Phone Screen"); }).join("");
-
-      document.getElementById("normalGrid").innerHTML = normal.length === 0
-        ? '<div class="empty">No questions yet. Add one on the <a href="add.html">Manage</a> page.</div>'
-        : normal.map(function (c, i) { return cardHtml(c, i, c.category); }).join("");
+      var list = filteredCards();
+      if (list.length === 0) {
+        grid.innerHTML = view === "phone"
+          ? '<div class="empty">No phone screen questions yet. Add one on the <a href="phone.html">Phone</a> page.</div>'
+          : '<div class="empty">No questions yet. Add one on the <a href="add.html">Manage</a> page.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(function (c, i) {
+        return cardHtml(c, i, view === "phone" ? "Phone Screen" : c.category);
+      }).join("");
     }
+
+    function renderAll() { renderTabs(); renderChips(); renderGrid(); }
+
+    document.getElementById("tabs").addEventListener("click", function (e) {
+      var tab = e.target.closest(".tab");
+      if (!tab) return;
+      view = tab.getAttribute("data-view");
+      activeCategory = "";
+      renderAll();
+    });
 
     chips.addEventListener("click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
-      activeCategory = chip.getAttribute("data-cat");
+      var cat = chip.getAttribute("data-cat");
+      activeCategory = activeCategory === cat ? "" : cat;
       renderChips();
       renderGrid();
     });
@@ -261,11 +266,9 @@
 
     async function init() {
       if (!(await requireLogin())) return;
-      document.getElementById("normalGrid").innerHTML = '<div class="empty">Loading questions...</div>';
-      document.getElementById("phoneGrid").innerHTML = "";
+      grid.innerHTML = '<div class="empty">Loading questions...</div>';
       cards = await loadCards();
-      renderChips();
-      renderGrid();
+      renderAll();
     }
     init();
   </script>
