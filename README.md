@@ -1,4 +1,4 @@
-# BQ
+# BQ Lab
 
 Flashcards for practising behavioural interview questions for IT jobs in New Zealand. Plain HTML + CSS + JavaScript, nothing to install.
 
@@ -17,6 +17,6 @@ Open `index.html` in a browser.
 - `app.js`: shared code (login check, database read / write)
 - `style.css`: styles (light theme plus a dark navy theme)
 - `theme.js`: light / dark toggle, remembered in the browser
-- `favicon.svg`: browser tab icon and logo
+- `logo.png`: header / footer logo; `favicon.png`, `apple-touch-icon.png`: browser and home-screen icons (all generated from `BQ- logo.png`)
 
 Questions are stored in a Supabase (PostgreSQL) table `bq_cards` (the `type` column is `normal` or `phone`), so every device sees the same data after signing in. Row level security only lets signed-in users read or write it. "Export as JSON" downloads a copy.
