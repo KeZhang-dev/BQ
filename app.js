@@ -76,6 +76,9 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;");
 }
 
+// Keep the copyright year in the footer current
+document.querySelectorAll(".js-year").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
 function showToast(message) {
   var el = document.createElement("div");
   el.className = "toast";
