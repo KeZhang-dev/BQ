@@ -9,7 +9,7 @@ Open `index.html` in a browser.
 - `login.html`: sign in (account is created in the Supabase dashboard; sign-ups are disabled)
 - `index.html`: questions as cards in two tabs, Normal (default) and Phone Screen; category chips filter Normal questions. Click a card to view the answer. "Start Practice" opens flip-card mode (click or <kbd>Space</kbd> to flip, arrow keys to move).
 - `add.html`: add, edit and delete normal (STAR) questions; export them as JSON.
-- `phone.html`: add, edit and delete phone screen questions (question + answer only); export / import a JSON backup.
+- `phone.html`: add, edit and delete phone screen questions (question + answer only); export them as JSON.
 
 ## Files
 
